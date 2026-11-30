@@ -20,6 +20,7 @@ rollnum DWORD 1								; sets the rollnumber counter to 1
 main proc
 
 call randomize								; calls the randomize irvine function and initializes the random generator
+
 GameLoop:									; sets up loop to roll the dice
 mov edx, offset message1					; sets up first roll message
 call writestring							; prints the roll string message
@@ -57,19 +58,29 @@ cmp eax, 11									; compares the roll number with 10 (0 -- 10 = 11)
 je YouWin									; if the roll number is equal to 10, jumps to the YouWin label
 call crlf									; creates a line space
 jmp GameLoop								; jmps back to the beginning of the loop
+
 YouLose:									
 	call crlf								; creates a line space
 	mov eax, red							; makes the remaining text red
 	call SetTextColor						; irvine function that sets the text color
 	mov edx, OFFSET loseMessage				; sets the lose message
 	call writestring						; prints the lose message
+	call crlf								; creates a line space
+	mov eax, white							; change color to white
+	call SetTextColor						; irvine function that sets the text color
 	invoke ExitProcess,0					; ends the session
+
 YouWin:
 	call crlf								; creates a line space
 	mov eax, green							; makes the remaining text green
 	call SetTextColor						; irvine function that sets the text color
 	mov edx, OFFSET winMessage				; sets the win message
 	call writestring						; prints the win message
+	call crlf								; creates a line space
+	mov eax, white							; change color to white 
+	call SetTextColor						; irvine function that sets the text color
+
+
 
 
 	invoke ExitProcess,0
