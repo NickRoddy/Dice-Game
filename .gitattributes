@@ -1,0 +1,16 @@
+# Automatically normalize text files
+* text=auto
+
+# Assembly source files
+*.asm text eol=crlf
+*.inc text eol=crlf
+
+# Visual Studio project files
+*.sln text eol=crlf
+*.vcxproj text eol=crlf
+*.filters text eol=crlf
+
+# Repository documentation and configuration
+*.md text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf

@@ -1,0 +1,22 @@
+# Visual Studio temporary files
+.vs/
+*.user
+*.suo
+*.vsidx
+
+# Build directories
+Debug/
+Release/
+x64/
+x86/
+
+# Compiled files
+*.exe
+*.obj
+*.pdb
+*.ilk
+*.tlog
+*.log
+
+# Local game saves
+saves/
