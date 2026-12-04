@@ -3,19 +3,38 @@
 .model flat,stdcall
 .stack 4096
 ExitProcess proto,dwExitCode:dword
+GetStdHandle PROTO, nStdHandle:DWORD
+
+WriteConsoleA PROTO, hConsoleOutput:DWORD, lpBuffer:PTR BYTE, nNumberOfCharsToWrite:DWORD, lpNumberOfCharsWritten:PTR DWORD, lpReserved:DWORD
+
+ReadConsoleA PROTO, hConsoleInput:DWORD, lpBuffer:PTR BYTE, nNumberOfCharsToRead:DWORD, lpNumberOfCharsRead:PTR DWORD, lpReserved:DWORD
 include irvine32.inc
 
 .data
+playerName BYTE 50 DUP(0)					; creates a buffer for the player name
+balance DWORD 0								; initializes the balance to zero
+
+hConsoleIn DWORD ?							; creates a handle for the console input
+hConsoleOut DWORD ?							; creates a handle for the console output
+
+charsRead DWORD 0							; creates a variable to hold the number of characters read
+charsWritten DWORD 0						; creates a variable to hold the number of characters written
+
+namePrompt BYTE "Please enter your name: ",0	; creates a message to prompt the user for their name
 message1 byte "Roll #: ",0					; creates message
 message2 byte "	 Die #1: ",0				; creates message
 message3 byte "	 Die #2: ",0				; creates message
 message4 byte "	 Total: ",0					; creates message
+
 loseMessage BYTE "Sorry, you lose!!",0		; creates message
 winMessage byte "You Win!!",0				; creates message
+
 die1 dword 0								; Initializes die1 to zero
 die2 dword 0								; Initialized die2 to zero
 total dword 0								; Initializes total to zero
+
 rollnum DWORD 1								; sets the rollnumber counter to 1
+
 .code
 main proc
 
