@@ -16,7 +16,12 @@ CreateNewGame PROC
     mov hConsoleIn, eax
 
     
-    invoke ReadConsoleA, hConsoleIn, ADDR playerName, 49, ADDR charsRead, 0 
+    invoke ReadConsoleA, 
+    hConsoleIn, 
+    ADDR playerName, 
+    49, 
+    ADDR charsRead, 
+    0 
                         
                     ; Reads the player name input from the user and stores it in the playerName variable
 
