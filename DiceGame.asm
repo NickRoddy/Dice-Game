@@ -11,6 +11,8 @@ ReadConsoleA PROTO, hConsoleInput:DWORD, lpBuffer:PTR BYTE, nNumberOfCharsToRead
 include irvine32.inc
 
 .data
+fileName BYTE 60 DUP(0)
+
 playerName BYTE 50 DUP(0)					; creates a buffer for the player name
 balance DWORD 0								; initializes the balance to zero
 
@@ -30,13 +32,17 @@ loseMessage BYTE "Sorry, you lose!!",0		; creates message
 winMessage byte "You Win!!",0				; creates message
 
 die1 dword 0								; Initializes die1 to zero
-die2 dword 0								; Initialized die2 to zero
+die2 dword 0								; Initialized die2 to zero				
 total dword 0								; Initializes total to zero
 
 rollnum DWORD 1								; sets the rollnumber counter to 1
 
 .code
 main proc
+
+call CreateNewGame
+
+invoke ExitProcess, 0
 
 call randomize								; calls the randomize irvine function and initializes the random generator
 
@@ -104,4 +110,7 @@ YouWin:
 
 	invoke ExitProcess,0
 main endp
+
+include gameManagement.inc
+
 end main

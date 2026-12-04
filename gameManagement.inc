@@ -15,7 +15,7 @@ CreateNewGame PROC
     invoke GetStdHandle, STD_INPUT_HANDLE  ; Gets the console input 
     mov hConsoleIn, eax
 
-    
+
     invoke ReadConsoleA, 
     hConsoleIn, 
     ADDR playerName, 
