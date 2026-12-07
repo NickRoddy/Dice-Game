@@ -5,6 +5,9 @@
 ExitProcess proto,dwExitCode:dword
 GetStdHandle PROTO, nStdHandle:DWORD
 
+MessageBoxA PROTO, hWnd:DWORD, lpText:PTR BYTE, lpCaption:PTR BYTE, uType:DWORD
+INCLUDELIB user32.lib
+
 WriteConsoleA PROTO, 
 	hConsoleOutput:DWORD, 
 	lpBuffer:PTR BYTE, 
@@ -54,6 +57,7 @@ INVALID_HANDLE_VALUE EQU -1
 	bytesToWrite DWORD 0						; creates a variable to hold the number of bytes that need to be written
 
 	namePrompt BYTE "Please enter your name: ",0	; creates a message to prompt the user for their name
+	
 	
 	
 

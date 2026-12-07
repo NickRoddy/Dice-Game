@@ -19,6 +19,16 @@
 
     gameMenuInput BYTE 10 DUP(0)
 
+    quitGameMessage BYTE "Are you sure you want to Quit?", 0Dh, 0Ah,
+    "Yes - Enter Y", 0Dh, 0Ah,
+    "No - Enter N", 0Dh, 0Ah,
+    "Y/N?:",0
+
+    quitInput BYTE 10 DUP(0)
+
+    invalidQuitMessage BYTE "Invalid input. Please enter Y or N.",0
+	invalidInputTitle BYTE "Invalid Input",0
+
 .code
     
     DisplayMainMenu proc 
@@ -42,6 +52,8 @@
                                                 ; If user selects Create New Game
             cmp al, '1'             
             je CreateNewGameOption
+            cmp al, '3'
+            je QuitGame
                                                 ; If user selects Load Saved Game
             jmp InvalidInput
 
@@ -87,6 +99,7 @@ GameMenuLoop:
 
     cmp al, '2'
     je SavePlayerGame
+
 
     jmp InvalidGameInput
 
@@ -290,5 +303,53 @@ DisplayGameMenu ENDP
 
     SaveGame ENDP
 
-    ;QuitGame PROC
-    ;QuitGame ENDP
+    ;If the user selects quit
+    QuitGame PROC
+
+        INVOKE WriteConsoleA,					;
+	        hConsoleOut,
+			ADDR quitGameMessage,
+			SIZEOF quitGameMessage - 1,
+			ADDR charsWritten,
+			0 
+
+        INVOKE ReadConsoleA,                    ; read user input
+            hConsoleIn, 
+            ADDR quitInput, 
+            9, 
+            ADDR charsRead, 
+            0
+
+        mov al, quitInput
+        
+        ;Check user input
+        cmp al, 'Y'
+        je confirmQuit
+        cmp al, 'y'
+        je confirmQuit
+
+        cmp al, 'N'
+        je DisplayMainMenu
+        cmp al, 'n'
+        je DisplayMainMenu
+
+        jmp InvalidQuitInput                   ; jump to invalid input popup if user does not enter y or n 
+
+
+        ;Loop to have the user confirm before quitting the program
+        confirmQuit:
+            RET 
+            invoke ExitProcess,0
+        
+         ;Display error pop up and return to confirmation screen if input is invalid
+        InvalidQuitInput: 
+            INVOKE MessageBoxA,
+            0,
+            ADDR invalidQuitMessage,
+            ADDR invalidInputTitle,
+            30h
+        call CRLF
+        jmp QuitGame
+        RET
+    invoke ExitProcess,0
+    QuitGame ENDP
