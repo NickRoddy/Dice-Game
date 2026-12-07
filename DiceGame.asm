@@ -5,23 +5,53 @@
 ExitProcess proto,dwExitCode:dword
 GetStdHandle PROTO, nStdHandle:DWORD
 
-WriteConsoleA PROTO, hConsoleOutput:DWORD, lpBuffer:PTR BYTE, nNumberOfCharsToWrite:DWORD, lpNumberOfCharsWritten:PTR DWORD, lpReserved:DWORD
+WriteConsoleA PROTO, 
+	hConsoleOutput:DWORD, 
+	lpBuffer:PTR BYTE, 
+	nNumberOfCharsToWrite:DWORD, 
+	lpNumberOfCharsWritten:PTR DWORD, 
+	lpReserved:DWORD
 
-ReadConsoleA PROTO, hConsoleInput:DWORD, lpBuffer:PTR BYTE, nNumberOfCharsToRead:DWORD, lpNumberOfCharsRead:PTR DWORD, lpReserved:DWORD
+ReadConsoleA PROTO, 
+	hConsoleInput:DWORD, 
+	lpBuffer:PTR BYTE, 
+	nNumberOfCharsToRead:DWORD, 
+	lpNumberOfCharsRead:PTR DWORD, 
+	lpReserved:DWORD
 include irvine32.inc
 
+CreateFileA PROTO,
+	lpFileName:PTR BYTE,
+    dwDesiredAccess:DWORD,
+    dwShareMode:DWORD,
+    lpSecurityAttributes:DWORD,
+    dwCreationDisposition:DWORD,
+    dwFlagsAndAttributes:DWORD,
+    hTemplateFile:DWORD
+
+CloseHandle PROTO,
+    hObject:DWORD
+
+GENERIC_WRITE EQU 40000000h
+CREATE_ALWAYS EQU 2
+FILE_ATTRIBUTE_NORMAL EQU 80h
+INVALID_HANDLE_VALUE EQU -1
 
 .data
 	fileName BYTE 60 DUP(0)
 
 	playerName BYTE 50 DUP(0)					; creates a buffer for the player name
 	balance DWORD 0								; initializes the balance to zero
+	balanceText BYTE 10 DUP(0)					; creates a buffer for the balance text
 
 	hConsoleIn DWORD ?							; creates a handle for the console input
 	hConsoleOut DWORD ?							; creates a handle for the console output
 
 	charsRead DWORD 0							; creates a variable to hold the number of characters read
 	charsWritten DWORD 0						; creates a variable to hold the number of characters written
+	bytesWritten DWORD 0						; creates a variable to hold the number of bytes written
+	hFile DWORD ?								; creates a handle for the file
+	bytesToWrite DWORD 0						; creates a variable to hold the number of bytes that need to be written
 
 	namePrompt BYTE "Please enter your name: ",0	; creates a message to prompt the user for their name
 
@@ -39,7 +69,7 @@ main proc
 	invoke GetStdHandle, STD_OUTPUT_HANDLE  ; Gets the console output
     mov hConsoleOut, eax
 
-	call DisplayMainMenu 
+	call DisplayMainMenu
 
     
 
