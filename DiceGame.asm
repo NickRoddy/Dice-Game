@@ -54,7 +54,7 @@ INVALID_HANDLE_VALUE EQU -1
 	bytesToWrite DWORD 0						; creates a variable to hold the number of bytes that need to be written
 
 	namePrompt BYTE "Please enter your name: ",0	; creates a message to prompt the user for their name
-
+	
 	
 
 
@@ -69,13 +69,18 @@ main proc
 	invoke GetStdHandle, STD_OUTPUT_HANDLE  ; Gets the console output
     mov hConsoleOut, eax
 
+	call randomize								; calls the randomize irvine function and initializes the random generator
+
 	call DisplayMainMenu
 
-    
+	invoke ExitProcess,0
+
+main endp
+
+StartDiceGame PROC
 
 
-
-	call randomize								; calls the randomize irvine function and initializes the random generator
+		mov rollnum, 1								; initializes the roll number to 1
 
 	GameLoop:									; sets up loop to roll the dice
 	mov edx, offset message1					; sets up first roll message
@@ -128,10 +133,6 @@ main proc
 	; I wish we found the pirate token :(
 
 
-	inc rollnum									; increments the rollnumber by 1
-	mov eax, rollnum							; puts the roll number into eax making it able to be compared
-	cmp eax, 11									; compares the roll number with 10 (0 -- 10 = 11)
-	je YouWin									; if the roll number is equal to 10, jumps to the YouWin label
 	call crlf									; creates a line space
 	jmp GameLoop								; jmps back to the beginning of the loop
 
@@ -144,7 +145,7 @@ main proc
 		call crlf								; creates a line space
 		mov eax, white							; change color to white
 		call SetTextColor						; irvine function that sets the text color
-		invoke ExitProcess,0					; ends the session
+		ret
 
 	YouWin:
 		call crlf								; creates a line space
@@ -155,12 +156,9 @@ main proc
 		call crlf								; creates a line space
 		mov eax, white							; change color to white 
 		call SetTextColor						; irvine function that sets the text color
+		ret
 
-
-
-
-	invoke ExitProcess,0
-main endp
+		StartDiceGame ENDP
 
 include gameplay.inc
 include gameManagement.inc

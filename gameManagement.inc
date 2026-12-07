@@ -11,6 +11,14 @@
 
     inputError BYTE "ERROR: Invalid User Input",0Dh, 0Ah, 0
 
+        gameMenu BYTE "Game Menu", 0Dh, 0Ah,    ; game menu options
+        "---------", 0Dh, 0Ah,
+        "1. Roll Dice", 0Dh, 0Ah,
+        "2. Save Game", 0Dh, 0Ah,
+        "Enter your choice (1-2): ", 0
+
+    gameMenuInput BYTE 10 DUP(0)
+
 .code
     
     DisplayMainMenu proc 
@@ -33,8 +41,13 @@
 
                                                 ; If user selects Create New Game
             cmp al, '1'             
-            je CreateNewGame
+            je CreateNewGameOption
+                                                ; If user selects Load Saved Game
             jmp InvalidInput
+
+            CreateNewGameOption:
+                call CreateNewGame
+                ret
 
             InvalidInput:
                 INVOKE WriteConsoleA,					
@@ -47,6 +60,56 @@
             RET
         
 	DisplayMainMenu ENDP
+
+DisplayGameMenu PROC
+
+GameMenuLoop:
+
+
+    INVOKE WriteConsoleA,
+        hConsoleOut,
+        ADDR gameMenu,
+        SIZEOF gameMenu - 1,
+        ADDR charsWritten,
+        0
+
+    INVOKE ReadConsoleA,
+        hConsoleIn,
+        ADDR gameMenuInput,
+        9,
+        ADDR charsRead,
+        0
+
+    mov al, gameMenuInput
+
+    cmp al, '1'
+    je RollDiceOption
+
+    cmp al, '2'
+    je SavePlayerGame
+
+    jmp InvalidGameInput
+
+RollDiceOption:
+    call StartDiceGame
+    jmp GameMenuLoop
+
+SavePlayerGame:
+    call SaveGame
+    call DisplayMainMenu
+    ret
+
+InvalidGameInput:
+    INVOKE WriteConsoleA,
+        hConsoleOut,
+        ADDR inputError,
+        SIZEOF inputError - 1,
+        ADDR charsWritten,
+        0
+
+    ret
+
+DisplayGameMenu ENDP
 
     CreateNewGame PROC
 
@@ -92,6 +155,7 @@
         ; Set starting balance
         mov balance, 100
 
+        call DisplayGameMenu
         ret
 
     CreateNewGame ENDP
