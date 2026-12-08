@@ -15,9 +15,9 @@
 	message3 byte "	 Die #2: ",0				; creates message
 	message4 byte "	 Total: ",0					; creates message
 
-	loseMessage BYTE "Sorry, you lose!!",0		; creates message
-	winMessage byte "You Win!!",0				; creates message
-	pushMessage BYTE "PUSH!!",0					; creates message
+	loseMessage BYTE "Sorry, you lose!! ",0		; creates message
+	winMessage byte "You Win!! ",0				; creates message
+	pushMessage BYTE "PUSH!! ",0					; creates message
 	newTotalMessage BYTE "New Total: $", 0		; creates message
 	brokeMessage BYTE "You're Broke! Returning to Main Menu...", 0Dh, 0Ah, 0	; creates message
 
@@ -76,7 +76,7 @@
 
 		call crlf									; creates a line space
 
-
+		inc rollnum									; increment dice roll counter before returning
 		RET 
 	RollDice ENDP
 
@@ -102,6 +102,8 @@
 
     mov eax, white
     call SetTextColor
+
+	mov eax, 0								; prevents the game from incorrectly detecting bankruptcy
 
     RET
 
@@ -131,6 +133,7 @@ YouWin ENDP
     mov eax, white
     call SetTextColor
 
+	mov eax, 0								; prevents the game from incorrectly detecting bankruptcy
     RET
 
 PlayerBroke:

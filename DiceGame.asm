@@ -88,7 +88,7 @@ main endp
 
 StartDiceGame PROC
 
-    mov rollnum, 1
+    
 
 GameLoop:
     call RollDice

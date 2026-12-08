@@ -1,6 +1,7 @@
 .data
-
-    mainMenu BYTE "Main Menu", 0Dh, 0Ah,		; main menu options
+    
+; Main menu for DisplayMainMenu
+    mainMenu BYTE "Main Menu", 0Dh, 0Ah,		
 	    "---------", 0Dh, 0Ah,
 	    "1. Create a New Game", 0Dh, 0Ah,
 	    "2. Load a Saved Game", 0Dh, 0Ah,
@@ -9,8 +10,8 @@
 
     menuInput BYTE 10 DUP(0)
 
-    inputError BYTE "ERROR: Invalid User Input",0Dh, 0Ah, 0
-
+    
+    ; In game menu for 
         gameMenu BYTE "Game Menu", 0Dh, 0Ah,    ; game menu options
         "---------", 0Dh, 0Ah,
         "1. Roll Dice", 0Dh, 0Ah,
@@ -20,6 +21,7 @@
     gameMenuInput BYTE 10 DUP(0)
     balanceLabel BYTE "Current Balance: $", 0
 
+    ; Menu for QuitGame confirmation
     quitGameMessage BYTE "Are you sure you want to Quit?", 0Dh, 0Ah,
     "Yes - Enter Y", 0Dh, 0Ah,
     "No - Enter N", 0Dh, 0Ah,
@@ -27,11 +29,19 @@
 
     quitInput BYTE 10 DUP(0)
 
+    ;error messages 
+
+    invalidMainMenuInputMsg BYTE "Invalid input. Please enter 1, 2, or 3.",0Dh, 0Ah, 0
+
     invalidQuitMessage BYTE "Invalid input. Please enter Y or N.",0
+
 	invalidInputTitle BYTE "Invalid Input",0
 
     loadError BYTE "ERROR: No saved game found.",0Dh,0Ah,0
 
+    invalidGameInputMessage BYTE "Invalid input. Please enter 1 or 2.",0
+
+    duplicateNameMsg BYTE "A saved game with this name already exists. Please enter a different name.",0
 .code
     
     DisplayMainMenu proc 
@@ -74,18 +84,21 @@
                 ret
 
             InvalidInput:
-                INVOKE WriteConsoleA,					
-	            hConsoleOut,
-			    ADDR inputError,
-			    SIZEOF inputError - 1,
-			    ADDR charsWritten,
-			    0
+                INVOKE MessageBoxA,
+                0,
+                ADDR invalidMainMenuInputMsg,
+                ADDR invalidInputTitle,
+                30h
 
-            RET
+                jmp DisplayMainMenu
+            
         
 	DisplayMainMenu ENDP
 
 DisplayGameMenu PROC
+
+ 
+    mov rollnum, 1                              ; Resets roll counter when starting a game session
 
 GameMenuLoop:
 
@@ -107,6 +120,7 @@ GameMenuLoop:
         SIZEOF gameMenu - 1,
         ADDR charsWritten,
         0
+    
 
     INVOKE ReadConsoleA,
         hConsoleIn,
@@ -137,15 +151,14 @@ SavePlayerGame:
     call DisplayMainMenu
     ret
 
-InvalidGameInput:
-    INVOKE WriteConsoleA,
-        hConsoleOut,
-        ADDR inputError,
-        SIZEOF inputError - 1,
-        ADDR charsWritten,
-        0
+InvalidGameInput: 
+    INVOKE MessageBoxA,
+        0,
+        ADDR invalidGameInputMessage,
+        ADDR invalidInputTitle,
+        30h
 
-    ret
+    jmp GameMenuLoop
 
 PlayerIsBroke:
     call DisplayMainMenu
@@ -156,7 +169,7 @@ DisplayGameMenu ENDP
     CreateNewGame PROC
 
    
-    
+    NameInputLoop:
 
     
         invoke WriteConsoleA, 
@@ -194,13 +207,60 @@ DisplayGameMenu ENDP
 
     SkipCleanup:
 
-        ; Set starting balance
-        mov balance, 100
+        mov esi, OFFSET playerName
+        mov edi, OFFSET fileName
 
-        call DisplayGameMenu
-        ret
+        CopyNewName:
+            mov al, BYTE PTR [esi]
+            cmp al, 0
+            je AppendNewExtension
 
-    CreateNewGame ENDP
+            mov BYTE PTR [edi], al
+            inc esi
+            inc edi
+            jmp CopyNewName
+
+        AppendNewExtension:
+            mov BYTE PTR [edi], '.'
+            inc edi
+
+            mov BYTE PTR [edi], 't'
+            inc edi
+
+            mov BYTE PTR [edi], 'x'
+            inc edi
+
+            mov BYTE PTR [edi], 't'
+            inc edi
+
+            mov BYTE PTR [edi], 0
+
+            ; Check whether a saved game already exists
+            INVOKE CreateFileA, ADDR fileName, GENERIC_READ, 0, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0
+
+            cmp eax, INVALID_HANDLE_VALUE
+            je NameAvailable
+
+            ; Close existing file and display duplicate name error
+            INVOKE CloseHandle, eax
+
+            INVOKE MessageBoxA,
+                0,
+                ADDR duplicateNameMsg,
+                ADDR invalidInputTitle,
+                30h
+
+            jmp NameInputLoop
+
+        NameAvailable:
+            mov balance, 100
+
+            call DisplayGameMenu
+            ret
+
+CreateNewGame ENDP
+
+ 
 
 
     LoadGame PROC
@@ -302,14 +362,14 @@ BalanceConverted:
     ret
 
 LoadGameFailed:
-    INVOKE WriteConsoleA,
-        hConsoleOut,
+    INVOKE MessageBoxA,
+        0,
         ADDR loadError,
-        SIZEOF loadError - 1,
-        ADDR charsWritten,
-        0
+        ADDR invalidInputTitle,
+        30h
+            
 
-    ret
+    jmp LoadGame
 
 LoadGame ENDP
 
@@ -486,6 +546,5 @@ LoadGame ENDP
             30h
         call CRLF
         jmp QuitGame
-        RET
-    invoke ExitProcess,0
+        
     QuitGame ENDP
