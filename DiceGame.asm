@@ -123,7 +123,7 @@ LoseResult:
 
 StartDiceGame ENDP
 
-include gameplay.inc
-include gameManagement.inc
+include NickRekaris.inc
+include GeoGraziano.inc
 
 end main
