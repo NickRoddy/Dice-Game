@@ -18,6 +18,7 @@
         "Enter your choice (1-2): ", 0
 
     gameMenuInput BYTE 10 DUP(0)
+    balanceLabel BYTE "Current Balance: $", 0
 
     quitGameMessage BYTE "Are you sure you want to Quit?", 0Dh, 0Ah,
     "Yes - Enter Y", 0Dh, 0Ah,
@@ -29,9 +30,12 @@
     invalidQuitMessage BYTE "Invalid input. Please enter Y or N.",0
 	invalidInputTitle BYTE "Invalid Input",0
 
+    loadError BYTE "ERROR: No saved game found.",0Dh,0Ah,0
+
 .code
     
     DisplayMainMenu proc 
+
 		
         INVOKE WriteConsoleA,					; write main menu to console
 	        hConsoleOut,
@@ -52,6 +56,10 @@
                                                 ; If user selects Create New Game
             cmp al, '1'             
             je CreateNewGameOption
+
+            cmp al, '2'
+            je LoadGameOption
+
             cmp al, '3'
             je QuitGame
                                                 ; If user selects Load Saved Game
@@ -59,6 +67,10 @@
 
             CreateNewGameOption:
                 call CreateNewGame
+                ret
+
+            LoadGameOption:
+                call LoadGame
                 ret
 
             InvalidInput:
@@ -77,6 +89,17 @@ DisplayGameMenu PROC
 
 GameMenuLoop:
 
+
+ INVOKE WriteConsoleA,
+        hConsoleOut,
+        ADDR balanceLabel,
+        SIZEOF balanceLabel - 1,
+        ADDR charsWritten,
+        0
+
+    mov eax, balance
+    call WriteDec
+    call Crlf
 
     INVOKE WriteConsoleA,
         hConsoleOut,
@@ -105,6 +128,8 @@ GameMenuLoop:
 
 RollDiceOption:
     call StartDiceGame
+    cmp eax, 1
+    je PlayerIsBroke
     jmp GameMenuLoop
 
 SavePlayerGame:
@@ -120,6 +145,10 @@ InvalidGameInput:
         ADDR charsWritten,
         0
 
+    ret
+
+PlayerIsBroke:
+    call DisplayMainMenu
     ret
 
 DisplayGameMenu ENDP
@@ -174,8 +203,115 @@ DisplayGameMenu ENDP
     CreateNewGame ENDP
 
 
-    ;LoadGame PROC
-    ;LoadGame ENDP
+    LoadGame PROC
+
+    INVOKE WriteConsoleA,
+        hConsoleOut,
+        ADDR namePrompt,
+        SIZEOF namePrompt - 1,
+        ADDR charsWritten,
+        0
+
+    INVOKE ReadConsoleA,
+        hConsoleIn,
+        ADDR playerName,
+        49,
+        ADDR charsRead,
+        0
+
+   
+    cmp charsRead, 2
+    jb LoadNameCleanup
+
+    mov eax, charsRead
+    sub eax, 2
+    mov esi, OFFSET playerName
+    add esi, eax
+    mov BYTE PTR [esi], 0
+
+LoadNameCleanup:
+
+    mov esi, OFFSET playerName
+    mov edi, OFFSET fileName
+
+CopyLoadName:
+    mov al, [esi]
+    mov [edi], al
+
+    cmp al, 0
+    je AppendLoadExtension
+
+    inc esi
+    inc edi
+    jmp CopyLoadName
+
+AppendLoadExtension:
+    mov BYTE PTR [edi], '.'
+    inc edi
+
+    mov BYTE PTR [edi], 't'
+    inc edi
+
+    mov BYTE PTR [edi], 'x'
+    inc edi
+
+    mov BYTE PTR [edi], 't'
+    inc edi
+
+    mov BYTE PTR [edi], 0
+
+    INVOKE CreateFileA, ADDR fileName, GENERIC_READ, 0, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0
+
+    cmp eax, INVALID_HANDLE_VALUE
+    je LoadGameFailed
+
+    mov hFile, eax
+
+    INVOKE ReadFile,
+        hFile,
+        ADDR balanceText,
+        SIZEOF balanceText - 1,
+        ADDR bytesRead,
+        0
+
+    mov eax, bytesRead
+    mov BYTE PTR [balanceText+eax], 0
+
+    INVOKE CloseHandle, hFile
+
+    mov esi, OFFSET balanceText
+    mov eax, 0
+
+ConvertBalance:
+    movzx ebx, BYTE PTR [esi]
+
+    cmp ebx, 0
+    je BalanceConverted
+
+    imul eax, 10
+    sub ebx, '0'
+    add eax, ebx
+
+    inc esi
+    jmp ConvertBalance
+
+BalanceConverted:
+    mov balance, eax
+
+    call DisplayGameMenu
+    ret
+
+LoadGameFailed:
+    INVOKE WriteConsoleA,
+        hConsoleOut,
+        ADDR loadError,
+        SIZEOF loadError - 1,
+        ADDR charsWritten,
+        0
+
+    ret
+
+LoadGame ENDP
 
     SaveGame PROC
 

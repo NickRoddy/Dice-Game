@@ -17,6 +17,9 @@
 
 	loseMessage BYTE "Sorry, you lose!!",0		; creates message
 	winMessage byte "You Win!!",0				; creates message
+	pushMessage BYTE "PUSH!!",0					; creates message
+	newTotalMessage BYTE "New Total: $", 0		; creates message
+	brokeMessage BYTE "You're Broke! Returning to Main Menu...", 0Dh, 0Ah, 0	; creates message
 
 	die1 dword 0								; Initializes die1 to zero
 	die2 dword 0								; Initialized die2 to zero				
@@ -63,20 +66,7 @@
 		mov eax, total								; put the total back into eax so I can print it
 		call writedec								; prints the number 
 	
-		;Jump to YouWin if player rolls 7 or 11 (Still needs to add $10 to total)
-		cmp eax, 7									
-		je YouWin									
-		cmp eax, 11								
-		je YouWin
-
-		;Jump to YouLose if player rolls 2,3, or 12 (Still needs to subtract $10 from total)
-		cmp eax, 2
-		je YouLose
-		cmp eax, 3
-		je YouLose
-		cmp eax, 12
-		je YouLose
-
+		
 		;Any other total:
 		;1. Print dice results
 		;2. Print "PUSH!!" New Total: $xxxx
@@ -84,10 +74,6 @@
 		; I wish we found the pirate token :(
 
 
-		inc rollnum									; increments the rollnumber by 1
-		mov eax, rollnum							; puts the roll number into eax making it able to be compared
-		cmp eax, 11									; compares the roll number with 10 (0 -- 10 = 11)
-		je YouWin									; if the roll number is equal to 10, jumps to the YouWin label
 		call crlf									; creates a line space
 
 
@@ -98,32 +84,90 @@
 
 	YouWin PROC
 
-		call crlf								; creates a line space
-		mov eax, green							; makes the remaining text green
-		call SetTextColor						; irvine function that sets the text color
-		mov edx, OFFSET winMessage				; sets the win message
-		call writestring						; prints the win message
-		call crlf								; creates a line space
-		mov eax, white							; change color to white 
-		call SetTextColor						; irvine function that sets the text color
+    add balance, 10                         ; adds $10 to the player's balance
 
-		RET 
-	YouWin ENDP
+    call crlf
+    mov eax, green
+    call SetTextColor
+
+    mov edx, OFFSET winMessage
+    call writestring
+
+    mov edx, OFFSET newTotalMessage
+    call writestring
+
+    mov eax, balance
+    call writedec
+    call crlf
+
+    mov eax, white
+    call SetTextColor
+
+    RET
+
+YouWin ENDP
 
 	YouLose PROC
 
-		call crlf								; creates a line space
-		mov eax, red							; makes the remaining text red
-		call SetTextColor						; irvine function that sets the text color
-		mov edx, OFFSET loseMessage				; sets the lose message
-		call writestring						; prints the lose message
-		call crlf								; creates a line space
-		mov eax, white							; change color to white
-		call SetTextColor						; irvine function that sets the text color
-		;invoke ExitProcess,0					; ends the session
+    sub balance, 10                         ; subtracts $10 from the player's balance
 
-		RET
-	YouLose ENDP
+    call crlf
+    mov eax, red
+    call SetTextColor
+
+    mov edx, OFFSET loseMessage
+    call writestring
+
+    mov edx, OFFSET newTotalMessage
+    call writestring
+
+    mov eax, balance
+    call WriteInt
+    call crlf
+
+    cmp balance, 0
+    jle PlayerBroke
+
+    mov eax, white
+    call SetTextColor
+
+    RET
+
+PlayerBroke:
+    mov edx, OFFSET brokeMessage
+    call writestring
+
+    mov eax, white
+    call SetTextColor
+
+    mov eax, 1
+    RET
+
+YouLose ENDP
+
+PushResult PROC
+
+    call Crlf
+
+    mov eax, yellow
+    call SetTextColor
+
+    mov edx, OFFSET pushMessage
+    call writestring
+
+    mov edx, OFFSET newTotalMessage
+    call writestring
+
+    mov eax, balance
+    call WriteDec
+    call Crlf
+
+    mov eax, white
+    call SetTextColor
+
+    RET
+
+PushResult ENDP
 
 	
 

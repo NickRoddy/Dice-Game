@@ -32,12 +32,16 @@ CreateFileA PROTO,
     dwFlagsAndAttributes:DWORD,
     hTemplateFile:DWORD
 
+
+
 CloseHandle PROTO,
     hObject:DWORD
 
 GENERIC_WRITE EQU 40000000h
 CREATE_ALWAYS EQU 2
 FILE_ATTRIBUTE_NORMAL EQU 80h
+GENERIC_READ EQU 80000000h
+OPEN_EXISTING EQU 3
 INVALID_HANDLE_VALUE EQU -1
 
 .data
@@ -53,6 +57,7 @@ INVALID_HANDLE_VALUE EQU -1
 	charsRead DWORD 0							; creates a variable to hold the number of characters read
 	charsWritten DWORD 0						; creates a variable to hold the number of characters written
 	bytesWritten DWORD 0						; creates a variable to hold the number of bytes written
+	bytesRead DWORD 0							; creates a variable to hold the number of bytes read
 	hFile DWORD ?								; creates a handle for the file
 	bytesToWrite DWORD 0						; creates a variable to hold the number of bytes that need to be written
 
@@ -83,86 +88,40 @@ main endp
 
 StartDiceGame PROC
 
+    mov rollnum, 1
 
-		mov rollnum, 1								; initializes the roll number to 1
+GameLoop:
+    call RollDice
 
-	GameLoop:									; sets up loop to roll the dice
-	mov edx, offset message1					; sets up first roll message
-	call writestring							; prints the roll string message
-	mov eax, rollnum							; sets up roll number 
-	call writedec								; prints the roll number
-	mov edx, offset message2					; sets up the first dice message
-	call writestring							; prints the first dice message
-	mov eax, 6									; initializes the amount of numbers on the die
-	call RandomRange							; gives a random number from 0 to 5
-	inc eax										; makes the selection 1 to 6 by adding one to it
-	mov die1, eax								; sets the number that is randomly generated to be inside of die1
-	call writedec								; prints the number that is recieved
+    mov eax, total
 
+    cmp eax, 7
+    je WinResult
 
-	mov edx, offset message3					; sets up the second roll message
-	call writestring							; prints the message
-	mov eax,6									; initializes the amount of numbers on the die
-	call RandomRange							; gives a random number from 0 to 5		
-	inc eax										; makes the selection to be 1 to 6 by adding one to the value
-	mov die2, eax								; sets the number that is randomly generated to be inside of die2
-	call writedec								; prints the number that is recieved
+    cmp eax, 11
+    je WinResult
 
-	mov edx, offset message4					; sets up the total message
-	call writestring							; prints the total message
-	mov eax, die1								; moves the value of the number that was generated inside the first dice
-	add eax, die2								; add the value of the number that was generated inside the second dice to the first dice
-	mov total, eax								; move the total of both dice inside of total so I can use it later
-	mov eax, total								; put the total back into eax so I can print it
-	call writedec								; prints the number 
-	
-	;Jump to YouWin if player rolls 7 or 11 (Still needs to add $10 to total)
-	cmp eax, 7									
-	je YouWin									
-	cmp eax, 11								
-	je YouWin
+    cmp eax, 2
+    je LoseResult
 
-	;Jump to YouLose if player rolls 2,3, or 12 (Still needs to subtract $10 from total)
-	cmp eax, 2
-	je YouLose
-	cmp eax, 3
-	je YouLose
-	cmp eax, 12
-	je YouLose
+    cmp eax, 3
+    je LoseResult
 
-	;Any other total:
-	;1. Print dice results
-	;2. Print "PUSH!!" New Total: $xxxx
-	;3. Return to game menu
-	; I wish we found the pirate token :(
+    cmp eax, 12
+    je LoseResult
 
+    call PushResult
+	ret
 
-	call crlf									; creates a line space
-	jmp GameLoop								; jmps back to the beginning of the loop
+WinResult:
+    call YouWin
+    ret
 
-	YouLose:									
-		call crlf								; creates a line space
-		mov eax, red							; makes the remaining text red
-		call SetTextColor						; irvine function that sets the text color
-		mov edx, OFFSET loseMessage				; sets the lose message
-		call writestring						; prints the lose message
-		call crlf								; creates a line space
-		mov eax, white							; change color to white
-		call SetTextColor						; irvine function that sets the text color
-		ret
+LoseResult:
+    call YouLose
+    ret
 
-	YouWin:
-		call crlf								; creates a line space
-		mov eax, green							; makes the remaining text green
-		call SetTextColor						; irvine function that sets the text color
-		mov edx, OFFSET winMessage				; sets the win message
-		call writestring						; prints the win message
-		call crlf								; creates a line space
-		mov eax, white							; change color to white 
-		call SetTextColor						; irvine function that sets the text color
-		ret
-
-		StartDiceGame ENDP
+StartDiceGame ENDP
 
 include gameplay.inc
 include gameManagement.inc
